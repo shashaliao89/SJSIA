@@ -78,8 +78,10 @@ router.post("/", requireAuth, requireRole("admin"), async (req, res) => {
   }
   const d = parsed.data;
   const result = await pool.query(
-    `INSERT INTO events (title, description, event_date, location, max_participants, allow_brand_exposure)
-     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+    `INSERT INTO events (
+      title, description, event_date, location, max_participants,
+      allow_brand_exposure, signup_url
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
     [
       d.title,
       d.description ?? null,
@@ -87,6 +89,7 @@ router.post("/", requireAuth, requireRole("admin"), async (req, res) => {
       d.location ?? null,
       d.max_participants ?? null,
       d.allow_brand_exposure ?? false,
+      d.signup_url ?? null,
     ]
   );
   res.status(201).json({ event: result.rows[0] });
@@ -105,6 +108,7 @@ router.put("/:id", requireAuth, requireRole("admin"), async (req, res) => {
     `UPDATE events SET
       title = $2, description = $3, event_date = $4, location = $5,
       max_participants = $6, allow_brand_exposure = COALESCE($7, allow_brand_exposure),
+      signup_url = $8,
       updated_at = NOW()
      WHERE id = $1 RETURNING *`,
     [
@@ -115,6 +119,7 @@ router.put("/:id", requireAuth, requireRole("admin"), async (req, res) => {
       d.location ?? null,
       d.max_participants ?? null,
       d.allow_brand_exposure,
+      d.signup_url ?? null,
     ]
   );
   if (result.rows.length === 0) {
